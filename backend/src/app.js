@@ -7,6 +7,10 @@ const authRoutes = require('./routes/authRoutes');
 const businessRoutes = require('./routes/businessRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const aiRoutes = require('./routes/aiRoutes');
+const calendarRoutes = require('./routes/calendarRoutes');
+const campaignRoutes = require('./routes/campaignRoutes');
+const billingRoutes = require('./routes/billingRoutes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -64,6 +68,10 @@ app.use('/api/auth', authRoutes);
 app.use('/api/businesses', businessRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/ai', aiRoutes);
+app.use('/api/calendar', calendarRoutes);
+app.use('/api/campaigns', campaignRoutes);
+app.use('/api/billing', billingRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

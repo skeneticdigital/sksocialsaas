@@ -9,12 +9,19 @@ import ResetPasswordPage from './pages/ResetPasswordPage';
 import VerifyEmailPage from './pages/VerifyEmailPage';
 import DashboardHome from './pages/DashboardHome';
 import BusinessProfilesPage from './pages/BusinessProfilesPage';
+import ContentStudioPage from './pages/ContentStudioPage';
+import PosterStudioPage from './pages/PosterStudioPage';
+import HashtagGeneratorPage from './pages/HashtagGeneratorPage';
+import MarketingAssistantPage from './pages/MarketingAssistantPage';
+import ContentCalendarPage from './pages/ContentCalendarPage';
+import CampaignsPage from './pages/CampaignsPage';
+import SocialAccountsPage from './pages/SocialAccountsPage';
+import BillingPage from './pages/BillingPage';
 import AdminDashboardHome from './pages/AdminDashboardHome';
 import AdminUsersPage from './pages/AdminUsersPage';
 import AdminPlansPage from './pages/AdminPlansPage';
 import AdminSubscriptionsPage from './pages/AdminSubscriptionsPage';
 import AdminCouponsPage from './pages/AdminCouponsPage';
-import StagePlaceholderPage from './pages/StagePlaceholderPage';
 
 export default function App() {
   return (
@@ -51,10 +58,7 @@ export default function App() {
             path="/dashboard/content-studio"
             element={
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
-                <StagePlaceholderPage
-                  title="AI Content Studio"
-                  description="Generate platform-tailored captions, headlines, CTAs, and hashtags powered by Google Gemini using your active business profile."
-                />
+                <ContentStudioPage />
               </ProtectedRoute>
             }
           />
@@ -62,10 +66,7 @@ export default function App() {
             path="/dashboard/poster-studio"
             element={
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
-                <StagePlaceholderPage
-                  title="AI Poster Studio"
-                  description="Generate promotional, festival, and product ad posters with your brand logo and color scheme."
-                />
+                <PosterStudioPage />
               </ProtectedRoute>
             }
           />
@@ -73,10 +74,7 @@ export default function App() {
             path="/dashboard/hashtags"
             element={
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
-                <StagePlaceholderPage
-                  title="AI Hashtag Generator"
-                  description="Generate Popular, Niche, Local, and Industry-specific hashtags tailored to your business."
-                />
+                <HashtagGeneratorPage />
               </ProtectedRoute>
             }
           />
@@ -84,10 +82,7 @@ export default function App() {
             path="/dashboard/assistant"
             element={
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
-                <StagePlaceholderPage
-                  title="AI Marketing Assistant"
-                  description="Chat with a brand-aware AI marketing strategist with saved conversation history."
-                />
+                <MarketingAssistantPage />
               </ProtectedRoute>
             }
           />
@@ -95,10 +90,7 @@ export default function App() {
             path="/dashboard/calendar"
             element={
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
-                <StagePlaceholderPage
-                  title="Content Calendar"
-                  description="Plan, schedule, and manage monthly posts across all social media platforms."
-                />
+                <ContentCalendarPage />
               </ProtectedRoute>
             }
           />
@@ -106,10 +98,7 @@ export default function App() {
             path="/dashboard/campaigns"
             element={
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
-                <StagePlaceholderPage
-                  title="Campaign Manager"
-                  description="Organize multi-platform marketing campaigns, objectives, timelines, and performance."
-                />
+                <CampaignsPage />
               </ProtectedRoute>
             }
           />
@@ -117,10 +106,7 @@ export default function App() {
             path="/dashboard/social"
             element={
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
-                <StagePlaceholderPage
-                  title="Social Media Accounts"
-                  description="Connect Facebook, Instagram, LinkedIn, and YouTube accounts via official OAuth."
-                />
+                <SocialAccountsPage />
               </ProtectedRoute>
             }
           />
@@ -128,10 +114,7 @@ export default function App() {
             path="/dashboard/billing"
             element={
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
-                <StagePlaceholderPage
-                  title="Subscription & Billing"
-                  description="Manage Starter, Professional, and Agency plans with Razorpay checkout and invoices."
-                />
+                <BillingPage />
               </ProtectedRoute>
             }
           />

@@ -1,77 +1,97 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { authService } from '../services/authService';
-import { getAuthToken, setAuthToken } from '../services/api';
+import { getAuthToken, setAuthToken, isAdminPath } from '../services/api';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [adminUser, setAdminUser] = useState(null);
+  const [customerUser, setCustomerUser] = useState(null);
   const [subscription, setSubscription] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const loadSession = async () => {
-    const token = getAuthToken();
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+  const loadSessions = async () => {
+    const adminToken = getAuthToken('admin');
+    const customerToken = getAuthToken('customer');
 
-    try {
-      const res = await authService.getMe();
-      setUser(res.data.user);
-      setSubscription(res.data.subscription);
-    } catch {
-      setAuthToken(null);
-      setUser(null);
-      setSubscription(null);
-    } finally {
-      setLoading(false);
-    }
+    await Promise.all([
+      adminToken
+        ? authService
+            .getMe('admin')
+            .then((res) => setAdminUser(res.data.user))
+            .catch(() => {
+              setAuthToken(null, 'admin');
+              setAdminUser(null);
+            })
+        : Promise.resolve(),
+      customerToken
+        ? authService
+            .getMe('customer')
+            .then((res) => {
+              setCustomerUser(res.data.user);
+              setSubscription(res.data.subscription);
+            })
+            .catch(() => {
+              setAuthToken(null, 'customer');
+              setCustomerUser(null);
+              setSubscription(null);
+            })
+        : Promise.resolve(),
+    ]);
+
+    setLoading(false);
   };
 
   useEffect(() => {
-    loadSession();
+    loadSessions();
   }, []);
 
-  const login = async (credentials) => {
+  const login = async (credentials, scope = isAdminPath() ? 'admin' : 'customer') => {
     const res = await authService.login(credentials);
-    setAuthToken(res.data.token);
-    setUser(res.data.user);
-    setSubscription(res.data.subscription);
+    setAuthToken(res.data.token, scope);
+    if (scope === 'admin') {
+      setAdminUser(res.data.user);
+    } else {
+      setCustomerUser(res.data.user);
+      setSubscription(res.data.subscription);
+    }
     return res;
   };
 
   const register = async (payload) => {
     const res = await authService.register(payload);
-    setAuthToken(res.data.token);
-    setUser(res.data.user);
+    setAuthToken(res.data.token, 'customer');
+    setCustomerUser(res.data.user);
     setSubscription(res.data.subscription);
     return res;
   };
 
-  const logout = () => {
-    setAuthToken(null);
-    setUser(null);
-    setSubscription(null);
+  const logout = (scope = isAdminPath() ? 'admin' : 'customer') => {
+    setAuthToken(null, scope);
+    if (scope === 'admin') {
+      setAdminUser(null);
+    } else {
+      setCustomerUser(null);
+      setSubscription(null);
+    }
   };
 
-  const refreshProfile = async () => {
-    const res = await authService.getMe();
-    setUser(res.data.user);
-    setSubscription(res.data.subscription);
-  };
+  const activeIsAdmin = isAdminPath();
+  const user = activeIsAdmin ? adminUser : customerUser;
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        adminUser,
+        customerUser,
         subscription,
         loading,
         isAuthenticated: Boolean(user),
         login,
         register,
         logout,
-        refreshProfile,
+        refreshProfile: loadSessions,
       }}
     >
       {children}

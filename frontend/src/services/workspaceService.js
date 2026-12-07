@@ -8,6 +8,10 @@ export const workspaceService = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  deleteContent: (id) =>
+    apiRequest(`/ai/contents/${id}`, {
+      method: 'DELETE',
+    }),
 
   // Hashtag Generator
   generateHashtags: (payload) =>

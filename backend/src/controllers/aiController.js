@@ -12,6 +12,7 @@ async function callGeminiText(prompt) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.9 },
     }),
   });
 
@@ -21,6 +22,159 @@ async function callGeminiText(prompt) {
 
   const data = await response.json();
   return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+}
+
+function buildUniqueFallbackContent({
+  business,
+  platform,
+  contentType,
+  topic,
+  productDetails,
+  targetAudience,
+  tone,
+  captionLength,
+}) {
+  const brand = business.business_name;
+  const category = business.business_category || 'Business';
+  const location = business.location || 'your city';
+  const audience = targetAudience || business.target_audience || 'our community';
+  const details = productDetails || business.products_services || '';
+  const site = business.website || brand;
+  const tagBase = brand.replace(/[^a-zA-Z0-9]/g, '');
+  const catTag = category.replace(/[^a-zA-Z0-9]/g, '');
+  const locTag = location.split(',')[0].replace(/[^a-zA-Z0-9]/g, '');
+
+  const variants = [
+    {
+      headline: `Why Everyone in ${location} Is Talking About ${topic}`,
+      mainCaption: `Looking for ${topic}? At ${brand}, we designed this specifically for ${audience}. ${
+        details ? `${details}. ` : ''
+      }Experience ${category.toLowerCase()} excellence with a ${tone.toLowerCase()} touch that truly stands out on ${platform}.`,
+      callToAction: `Tap ${site} or send us a quick DM today to claim yours!`,
+    },
+    {
+      headline: `${topic}: Your Next Smart Move with ${brand}`,
+      mainCaption: `Stop settling for ordinary. ${brand} brings you ${topic} — built around what ${audience} actually want. ${
+        details ? `Highlights: ${details}. ` : ''
+      }Whether you're just exploring or ready to act, our team in ${location} is here to help.`,
+      callToAction: `Comment "INFO" below or visit ${site} to book now.`,
+    },
+    {
+      headline: `Big News from ${brand} — ${topic} Is Here!`,
+      mainCaption: `We listened to ${audience} and crafted something special: ${topic}. ${
+        details ? `${details}. ` : ''
+      }Trusted across ${location} for quality ${category.toLowerCase()}, ${brand} makes every detail count.`,
+      callToAction: `Save this post and reach out to ${brand} via ${site} today!`,
+    },
+    {
+      headline: `Ready to Upgrade? Discover ${topic} at ${brand}`,
+      mainCaption: `Here's a quick ${contentType.toLowerCase()} update for ${audience}: ${topic} is now live! ${
+        details ? `${details}. ` : ''
+      }Join hundreds of happy customers in ${location} who choose ${brand} first.`,
+      callToAction: `Click the link at ${site} or call us to get started.`,
+    },
+    {
+      headline: `3 Reasons ${audience} Love ${topic} from ${brand}`,
+      mainCaption: `1. Tailored quality from ${brand}.\n2. Designed for ${audience} in ${location}.\n3. ${
+        details || `Unmatched ${category.toLowerCase()} value and support.`
+      }\n\nDon't miss out on ${topic}!`,
+      callToAction: `Share this with a friend and visit ${site} now.`,
+    },
+    {
+      headline: `Don't Miss Out: ${topic} by ${brand}`,
+      mainCaption: `Great opportunities don't wait! ${brand} is bringing ${topic} directly to ${audience}. ${
+        details ? `${details}. ` : ''
+      }Connect with us on ${platform} and see why ${location} trusts ${brand}.`,
+      callToAction: `DM "${tagBase.toUpperCase()}" or visit ${site} right away!`,
+    },
+  ];
+
+  const picked = variants[Math.floor(Math.random() * variants.length)];
+  const alt1 = variants[(variants.indexOf(picked) + 1) % variants.length];
+  const alt2 = variants[(variants.indexOf(picked) + 2) % variants.length];
+
+  let mainCaption = picked.mainCaption;
+  if (captionLength === 'short') {
+    mainCaption = mainCaption.split('. ').slice(0, 2).join('. ') + '.';
+  } else if (captionLength === 'long') {
+    mainCaption += `\n\nAt ${brand}, we believe ${audience} deserve reliable results, transparent service, and memorable experiences every single time.`;
+  }
+
+  return {
+    headline: picked.headline,
+    mainCaption,
+    callToAction: picked.callToAction,
+    hashtags: [
+      `#${tagBase}`,
+      `#${catTag}`,
+      locTag ? `#${locTag}` : '#LocalBusiness',
+      `#${platform}`,
+      `#${contentType.replace(/[^a-zA-Z0-9]/g, '')}`,
+      '#BrandGrowth',
+      '#DigitalMarketing',
+      '#SkeneticSocialAI',
+    ],
+    emojis: ['🚀', '🔥', '💡', '🎯', '✅'],
+    alternatives: [alt1.mainCaption, alt2.mainCaption],
+  };
+}
+
+function buildSmartAssistantReply(business, message) {
+  const q = message.toLowerCase();
+  const name = business?.business_name || 'your business';
+  const category = business?.business_category || 'your industry';
+  const location = business?.location || 'your local area';
+  const audience = business?.target_audience || 'your target customers';
+  const products = business?.products_services || 'your core offerings';
+  const site = business?.website || 'your website';
+
+  if (q.includes('30 day') || q.includes('30-day') || q.includes('calendar') || q.includes('content idea')) {
+    return `Here is a tailored **30-Day Content Blueprint for ${name} (${category})**:\n\n` +
+      `**Week 1 — Awareness & Trust**\n` +
+      `• Day 1–2: Introduce ${name}'s story & why ${audience} in ${location} choose you.\n` +
+      `• Day 3–4: Spotlight your top offering (${products}) with a clean poster.\n` +
+      `• Day 5–7: Quick educational tip / FAQ reel answering the #1 customer question.\n\n` +
+      `**Week 2 — Social Proof & Engagement**\n` +
+      `• Day 8–10: Customer testimonial carousel + behind-the-scenes team post.\n` +
+      `• Day 11–14: Interactive poll/Q&A story + myth-vs-fact post about ${category}.\n\n` +
+      `**Week 3 — Offers & Lead Generation**\n` +
+      `• Day 15–18: Limited-time offer poster with strong CTA to ${site} or DM.\n` +
+      `• Day 19–21: Comparison post showing why ${name} delivers better value.\n\n` +
+      `**Week 4 — Community & Conversion**\n` +
+      `• Day 22–26: Local ${location} highlight + festive/seasonal greeting.\n` +
+      `• Day 27–30: Monthly recap + "Book / Order before month-end" urgency post.`;
+  }
+
+  if (q.includes('festival') || q.includes('diwali') || q.includes('pongal') || q.includes('holiday')) {
+    return `**Festival Marketing Plan for ${name} (${location})**:\n\n` +
+      `1. **7 Days Before (Teaser)**: Post a countdown poster in your brand colors announcing an exclusive festive bundle on ${products}.\n` +
+      `2. **3 Days Before (Early-Bird Offer)**: Launch a limited-slot discount for ${audience} with a clear DM/WhatsApp CTA.\n` +
+      `3. **Festival Day (Warm Greeting)**: Publish a high-impact branded greeting poster (no hard selling — focus on goodwill and local ${location} pride).\n` +
+      `4. **Post-Festival (Last Chance)**: Run a 48-hour "Festive Finale" reminder linking to ${site}.`;
+  }
+
+  if (q.includes('engagement') || q.includes('followers') || q.includes('reach') || q.includes('viral')) {
+    return `**How to Boost Engagement & Reach for ${name}**:\n\n` +
+      `1. **3-Second Hook Rule**: Start every ${category} post with a bold question or relatable problem faced by ${audience}.\n` +
+      `2. **Saveable Carousels**: Create "Top 5 Tips" or checklist carousels — saves and shares boost Instagram & LinkedIn reach 3x more than likes.\n` +
+      `3. **Local Geo-Tagging**: Always tag ${location} and mix 4 local hashtags with 4 niche ${category} hashtags.\n` +
+      `4. **Comment-to-DM Funnel**: Ask viewers to comment a keyword (e.g. "GUIDE" or "OFFER") to receive details about ${products}.`;
+  }
+
+  if (q.includes('lead') || q.includes('sales') || q.includes('promote') || q.includes('ad') || q.includes('budget')) {
+    return `**High-Converting Promotion & Lead Strategy for ${name}**:\n\n` +
+      `1. **Lead Magnet Offer**: Pair ${products} with a free consultation, sample, or first-time discount for ${audience}.\n` +
+      `2. **Platform Split**: Use Instagram/Facebook Reels for local discovery in ${location}, and LinkedIn/WhatsApp for direct inquiries.\n` +
+      `3. **Landing CTA**: Send every post directly to ${site} or a single-tap WhatsApp inquiry.\n` +
+      `4. **Retargeting Cadence**: Repost your best-performing testimonial every 10 days with a fresh headline in AI Content Studio.`;
+  }
+
+  return `**Custom Strategy for ${name} (${category})** — addressing "${message}":\n\n` +
+    `• **Audience Focus**: Speak directly to ${audience} in ${location} using clear benefits of ${products}.\n` +
+    `• **Actionable Next Step**: Create 1 educational post, 1 promotional poster in AI Poster Studio, and 1 testimonial this week.\n` +
+    `• **Conversion Hook**: Close every post with a direct CTA to ${site} or DM for instant inquiries.\n` +
+    `• **Consistency**: Schedule at least 4 posts/week in your Content Calendar during peak evening hours (6:30 PM – 8:30 PM IST).\n\n` +
+    `Want me to turn this into a 30-day calendar, festival plan, or ad copy? Just ask!`;
 }
 
 async function checkAndRecordUsage(userId, businessProfileId, usageType) {
@@ -53,7 +207,7 @@ async function checkAndRecordUsage(userId, businessProfileId, usageType) {
       businessProfileId || null,
       usageType,
       period,
-      process.env.GEMINI_API_KEY ? 'gemini-2.0-flash' : 'structured-fallback',
+      process.env.GEMINI_API_KEY ? 'gemini-2.0-flash' : 'multi-angle-engine',
     ]
   );
 }
@@ -85,9 +239,10 @@ async function generateContent(req, res, next) {
 
     await checkAndRecordUsage(req.user.id, business.id, 'content');
 
-    const prompt = `You are a senior social media copywriter. Return ONLY valid JSON with keys: headline, mainCaption, callToAction, hashtags (array of 8 strings with #), emojis (array of 5 emojis), alternatives (array of 2 short alternative captions).
+    const prompt = `You are a senior social media copywriter. Variation seed: ${Date.now()}-${Math.random()}. Return ONLY valid JSON with keys: headline, mainCaption, callToAction, hashtags (array of 8 strings with #), emojis (array of 5 emojis), alternatives (array of 2 short alternative captions). Make this version fresh and unique.
 Business: ${business.business_name} (${business.business_category})
 Description: ${business.business_description || ''}
+Location: ${business.location || ''}
 Platform: ${platform}
 Content Type: ${contentType}
 Topic: ${topic}
@@ -109,30 +264,16 @@ Length: ${captionLength}`;
     }
 
     if (!parsed) {
-      const brand = business.business_name;
-      const tagBase = brand.replace(/[^a-zA-Z0-9]/g, '');
-      parsed = {
-        headline: `${topic} — Exclusive from ${brand}`,
-        mainCaption: `Discover ${topic} with ${brand}! ${
-          productDetails ? `${productDetails}. ` : ''
-        }Crafted for ${targetAudience || business.target_audience || 'our valued community'} in a ${tone.toLowerCase()} style tailored for ${platform}.`,
-        callToAction: `Visit ${business.website || brand} today or DM us to get started!`,
-        hashtags: [
-          `#${tagBase}`,
-          `#${platform}`,
-          `#${business.business_category.replace(/[^a-zA-Z0-9]/g, '')}`,
-          '#SocialMediaMarketing',
-          '#SmallBusinessGrowth',
-          '#TrendingNow',
-          '#DigitalMarketing',
-          '#SkeneticSocialAI',
-        ],
-        emojis: ['🚀', '🔥', '✨', '💡', '🎯'],
-        alternatives: [
-          `Ready for ${topic}? ${brand} brings you the best experience. Tap the link in bio!`,
-          `${topic} is here at ${brand}! Tag a friend who needs to see this.`,
-        ],
-      };
+      parsed = buildUniqueFallbackContent({
+        business,
+        platform,
+        contentType,
+        topic,
+        productDetails,
+        targetAudience,
+        tone,
+        captionLength,
+      });
     }
 
     const [result] = await pool.query(
@@ -166,7 +307,7 @@ Length: ${captionLength}`;
       data: {
         id: result.insertId,
         ...parsed,
-        aiMode: process.env.GEMINI_API_KEY ? 'gemini' : 'template-preview',
+        aiMode: process.env.GEMINI_API_KEY ? 'gemini' : 'multi-angle-engine',
       },
     });
   } catch (err) {
@@ -182,10 +323,26 @@ async function listGeneratedContents(req, res, next) {
        JOIN business_profiles bp ON bp.id = gc.business_profile_id
        WHERE gc.user_id = ?
        ORDER BY gc.created_at DESC
-       LIMIT 20`,
+       LIMIT 30`,
       [req.user.id]
     );
     return res.json({ success: true, data: { contents: rows } });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function deleteGeneratedContent(req, res, next) {
+  try {
+    const id = Number(req.params.id);
+    const [result] = await pool.query(
+      'DELETE FROM generated_contents WHERE id = ? AND user_id = ?',
+      [id, req.user.id]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ success: false, message: 'Generated post not found.' });
+    }
+    return res.json({ success: true, message: 'Generated post deleted.' });
   } catch (err) {
     return next(err);
   }
@@ -253,10 +410,9 @@ async function marketingAssistant(req, res, next) {
       [convId, 'user', message]
     );
 
-    const prompt = `You are Skenetic Social AI Marketing Strategist.
-Business context: ${business ? `${business.business_name} (${business.business_category}) — ${business.business_description || ''}, Audience: ${business.target_audience || ''}, Location: ${business.location || ''}` : 'General small business'}.
-User question: ${message}
-Give a clear, actionable, structured marketing response.`;
+    const prompt = `You are Skenetic Social AI Marketing Strategist. Give a unique, specific, actionable response tailored to the user's exact question and business.
+Business context: ${business ? `${business.business_name} (${business.business_category}) — ${business.business_description || ''}, Products: ${business.products_services || ''}, Audience: ${business.target_audience || ''}, Location: ${business.location || ''}, Website: ${business.website || ''}` : 'General small business'}.
+User question: ${message}`;
 
     let reply = null;
     try {
@@ -266,8 +422,7 @@ Give a clear, actionable, structured marketing response.`;
     }
 
     if (!reply) {
-      const bName = business?.business_name || 'your brand';
-      reply = `Here is a focused marketing plan for **${bName}** regarding "${message}":\n\n1. **Content Pillars (Weekly Mix)**: Share 2 educational tips, 2 product/service spotlights, 1 behind-the-scenes reel, and 1 customer testimonial.\n2. **Hook + CTA Formula**: Open every caption with a bold question or offer, and end with a clear DM/link call-to-action.\n3. **Local & Festival Push**: Schedule posts 3–5 days ahead of upcoming festivals with cohesive brand colors and location hashtags.\n4. **Engagement Routine**: Reply to all comments within 30 minutes and run 1 interactive poll/Q&A story daily.\n\n*(Add GEMINI_API_KEY in backend/.env for live Gemini 2.0 responses.)*`;
+      reply = buildSmartAssistantReply(business, message);
     }
 
     await pool.query(
@@ -315,6 +470,7 @@ async function getConversationMessages(req, res, next) {
 module.exports = {
   generateContent,
   listGeneratedContents,
+  deleteGeneratedContent,
   generateHashtags,
   marketingAssistant,
   listConversations,

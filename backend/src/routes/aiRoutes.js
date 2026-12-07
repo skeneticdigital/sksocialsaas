@@ -8,6 +8,7 @@ const router = express.Router();
 router.use(authenticate);
 
 router.get('/contents', aiController.listGeneratedContents);
+router.delete('/contents/:id', aiController.deleteGeneratedContent);
 router.post(
   '/generate-content',
   [body('topic').trim().isLength({ min: 2 }).withMessage('Topic is required.')],

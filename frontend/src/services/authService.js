@@ -31,7 +31,7 @@ export const authService = {
       body: JSON.stringify({ token }),
     }),
 
-  getMe: () => apiRequest('/auth/me'),
+  getMe: (scope) => apiRequest('/auth/me', { scope }),
 
   updateMe: (payload) =>
     apiRequest('/auth/me', {

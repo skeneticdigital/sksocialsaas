@@ -1,20 +1,31 @@
 const rawApiUrl = (import.meta.env.VITE_API_URL || '/api').trim().replace(/\/+$/, '');
 const API_BASE_URL = rawApiUrl.endsWith('/api') ? rawApiUrl : `${rawApiUrl}/api`;
 
-export function getAuthToken() {
-  return localStorage.getItem('skenetic_token');
+const ADMIN_TOKEN_KEY = 'skenetic_admin_token';
+const CUSTOMER_TOKEN_KEY = 'skenetic_customer_token';
+
+export function isAdminPath(pathname = window.location.pathname) {
+  return pathname.startsWith('/admin');
 }
 
-export function setAuthToken(token) {
+export function getAuthToken(scope) {
+  const useAdmin = scope ? scope === 'admin' : isAdminPath();
+  return localStorage.getItem(useAdmin ? ADMIN_TOKEN_KEY : CUSTOMER_TOKEN_KEY);
+}
+
+export function setAuthToken(token, scope) {
+  const useAdmin = scope ? scope === 'admin' : isAdminPath();
+  const key = useAdmin ? ADMIN_TOKEN_KEY : CUSTOMER_TOKEN_KEY;
   if (token) {
-    localStorage.setItem('skenetic_token', token);
+    localStorage.setItem(key, token);
   } else {
-    localStorage.removeItem('skenetic_token');
+    localStorage.removeItem(key);
   }
 }
 
 export async function apiRequest(path, options = {}) {
-  const token = getAuthToken();
+  const scope = path.startsWith('/admin') ? 'admin' : options.scope;
+  const token = getAuthToken(scope);
   const headers = {
     'Content-Type': 'application/json',
     ...(options.headers || {}),

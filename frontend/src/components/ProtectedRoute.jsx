@@ -3,8 +3,10 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function ProtectedRoute({ children, allowedRoles }) {
-  const { isAuthenticated, user, loading } = useAuth();
+  const { adminUser, customerUser, loading } = useAuth();
   const location = useLocation();
+  const isAdminRoute = allowedRoles?.includes('super_admin');
+  const activeUser = isAdminRoute ? adminUser : customerUser;
 
   if (loading) {
     return (
@@ -17,13 +19,13 @@ export default function ProtectedRoute({ children, allowedRoles }) {
     );
   }
 
-  if (!isAuthenticated) {
-    const loginPath = allowedRoles?.includes('super_admin') ? '/admin/login' : '/login';
+  if (!activeUser) {
+    const loginPath = isAdminRoute ? '/admin/login' : '/login';
     return <Navigate to={loginPath} state={{ from: location }} replace />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
-    const fallback = user.role === 'super_admin' ? '/admin/dashboard' : '/dashboard';
+  if (allowedRoles && !allowedRoles.includes(activeUser.role)) {
+    const fallback = activeUser.role === 'super_admin' ? '/admin/dashboard' : '/dashboard';
     return <Navigate to={fallback} replace />;
   }
 

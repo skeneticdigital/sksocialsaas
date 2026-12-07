@@ -8,7 +8,9 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import VerifyEmailPage from './pages/VerifyEmailPage';
 import DashboardHome from './pages/DashboardHome';
+import BusinessProfilesPage from './pages/BusinessProfilesPage';
 import AdminDashboardHome from './pages/AdminDashboardHome';
+import StagePlaceholderPage from './pages/StagePlaceholderPage';
 
 export default function App() {
   return (
@@ -17,17 +19,123 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
 
-          {/* Customer & Agency Routes */}
+          {/* Customer & Agency Auth */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/verify-email" element={<VerifyEmailPage />} />
+
+          {/* Customer & Agency Workspace */}
           <Route
             path="/dashboard"
             element={
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
                 <DashboardHome />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/businesses"
+            element={
+              <ProtectedRoute allowedRoles={['customer', 'agency']}>
+                <BusinessProfilesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/content-studio"
+            element={
+              <ProtectedRoute allowedRoles={['customer', 'agency']}>
+                <StagePlaceholderPage
+                  title="AI Content Studio"
+                  stage="Stage 3"
+                  description="Generate platform-tailored captions, headlines, CTAs, and hashtags powered by Google Gemini using your active business profile."
+                />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/poster-studio"
+            element={
+              <ProtectedRoute allowedRoles={['customer', 'agency']}>
+                <StagePlaceholderPage
+                  title="AI Poster Studio"
+                  stage="Stage 4"
+                  description="Generate promotional, festival, and product ad posters with your brand logo and color scheme."
+                />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/hashtags"
+            element={
+              <ProtectedRoute allowedRoles={['customer', 'agency']}>
+                <StagePlaceholderPage
+                  title="AI Hashtag Generator"
+                  stage="Stage 5"
+                  description="Generate Popular, Niche, Local, and Industry-specific hashtags tailored to your business."
+                />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/assistant"
+            element={
+              <ProtectedRoute allowedRoles={['customer', 'agency']}>
+                <StagePlaceholderPage
+                  title="AI Marketing Assistant"
+                  stage="Stage 5"
+                  description="Chat with a brand-aware AI marketing strategist with saved conversation history."
+                />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/calendar"
+            element={
+              <ProtectedRoute allowedRoles={['customer', 'agency']}>
+                <StagePlaceholderPage
+                  title="Content Calendar"
+                  stage="Stage 6"
+                  description="Plan, schedule, and manage monthly posts across all social media platforms."
+                />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/campaigns"
+            element={
+              <ProtectedRoute allowedRoles={['customer', 'agency']}>
+                <StagePlaceholderPage
+                  title="Campaign Manager"
+                  stage="Stage 6"
+                  description="Organize multi-platform marketing campaigns, objectives, timelines, and performance."
+                />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/social"
+            element={
+              <ProtectedRoute allowedRoles={['customer', 'agency']}>
+                <StagePlaceholderPage
+                  title="Social Media Accounts"
+                  stage="Stage 7"
+                  description="Connect Facebook, Instagram, LinkedIn, and YouTube accounts via official OAuth."
+                />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/billing"
+            element={
+              <ProtectedRoute allowedRoles={['customer', 'agency']}>
+                <StagePlaceholderPage
+                  title="Subscription & Billing"
+                  stage="Stage 8"
+                  description="Manage Starter, Professional, and Agency plans with Razorpay checkout and invoices."
+                />
               </ProtectedRoute>
             }
           />

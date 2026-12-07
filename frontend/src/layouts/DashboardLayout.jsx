@@ -23,14 +23,14 @@ import { useAuth } from '../context/AuthContext';
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/dashboard/businesses', label: 'Business Profiles', icon: Building2 },
-  { to: '/dashboard/content-studio', label: 'AI Content Studio', icon: FileText, stage: 'Stage 3' },
-  { to: '/dashboard/poster-studio', label: 'AI Poster Studio', icon: Image, stage: 'Stage 4' },
-  { to: '/dashboard/hashtags', label: 'Hashtag Generator', icon: Hash, stage: 'Stage 5' },
-  { to: '/dashboard/assistant', label: 'Marketing Assistant', icon: MessageSquare, stage: 'Stage 5' },
-  { to: '/dashboard/calendar', label: 'Content Calendar', icon: CalendarDays, stage: 'Stage 6' },
-  { to: '/dashboard/campaigns', label: 'Campaigns', icon: Megaphone, stage: 'Stage 6' },
-  { to: '/dashboard/social', label: 'Social Accounts', icon: Share2, stage: 'Stage 7' },
-  { to: '/dashboard/billing', label: 'Subscription', icon: CreditCard, stage: 'Stage 8' },
+  { to: '/dashboard/content-studio', label: 'AI Content Studio', icon: FileText },
+  { to: '/dashboard/poster-studio', label: 'AI Poster Studio', icon: Image },
+  { to: '/dashboard/hashtags', label: 'Hashtag Generator', icon: Hash },
+  { to: '/dashboard/assistant', label: 'Marketing Assistant', icon: MessageSquare },
+  { to: '/dashboard/calendar', label: 'Content Calendar', icon: CalendarDays },
+  { to: '/dashboard/campaigns', label: 'Campaigns', icon: Megaphone },
+  { to: '/dashboard/social', label: 'Social Accounts', icon: Share2 },
+  { to: '/dashboard/billing', label: 'Subscription', icon: CreditCard },
 ];
 
 export default function DashboardLayout({ title, subtitle, actions, children }) {
@@ -63,16 +63,7 @@ export default function DashboardLayout({ title, subtitle, actions, children }) 
             }
           >
             <Icon className="h-4 w-4 shrink-0" />
-            {(!collapsed || isMobile) && (
-              <span className="flex flex-1 items-center justify-between truncate">
-                <span className="truncate">{item.label}</span>
-                {item.stage && (
-                  <span className="ml-2 rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-navy-200 group-hover:bg-white/15">
-                    {item.stage}
-                  </span>
-                )}
-              </span>
-            )}
+            {(!collapsed || isMobile) && <span className="truncate">{item.label}</span>}
           </NavLink>
         );
       })}

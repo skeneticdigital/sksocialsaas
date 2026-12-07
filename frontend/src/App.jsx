@@ -10,6 +10,10 @@ import VerifyEmailPage from './pages/VerifyEmailPage';
 import DashboardHome from './pages/DashboardHome';
 import BusinessProfilesPage from './pages/BusinessProfilesPage';
 import AdminDashboardHome from './pages/AdminDashboardHome';
+import AdminUsersPage from './pages/AdminUsersPage';
+import AdminPlansPage from './pages/AdminPlansPage';
+import AdminSubscriptionsPage from './pages/AdminSubscriptionsPage';
+import AdminCouponsPage from './pages/AdminCouponsPage';
 import StagePlaceholderPage from './pages/StagePlaceholderPage';
 
 export default function App() {
@@ -49,7 +53,6 @@ export default function App() {
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
                 <StagePlaceholderPage
                   title="AI Content Studio"
-                  stage="Stage 3"
                   description="Generate platform-tailored captions, headlines, CTAs, and hashtags powered by Google Gemini using your active business profile."
                 />
               </ProtectedRoute>
@@ -61,7 +64,6 @@ export default function App() {
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
                 <StagePlaceholderPage
                   title="AI Poster Studio"
-                  stage="Stage 4"
                   description="Generate promotional, festival, and product ad posters with your brand logo and color scheme."
                 />
               </ProtectedRoute>
@@ -73,7 +75,6 @@ export default function App() {
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
                 <StagePlaceholderPage
                   title="AI Hashtag Generator"
-                  stage="Stage 5"
                   description="Generate Popular, Niche, Local, and Industry-specific hashtags tailored to your business."
                 />
               </ProtectedRoute>
@@ -85,7 +86,6 @@ export default function App() {
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
                 <StagePlaceholderPage
                   title="AI Marketing Assistant"
-                  stage="Stage 5"
                   description="Chat with a brand-aware AI marketing strategist with saved conversation history."
                 />
               </ProtectedRoute>
@@ -97,7 +97,6 @@ export default function App() {
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
                 <StagePlaceholderPage
                   title="Content Calendar"
-                  stage="Stage 6"
                   description="Plan, schedule, and manage monthly posts across all social media platforms."
                 />
               </ProtectedRoute>
@@ -109,7 +108,6 @@ export default function App() {
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
                 <StagePlaceholderPage
                   title="Campaign Manager"
-                  stage="Stage 6"
                   description="Organize multi-platform marketing campaigns, objectives, timelines, and performance."
                 />
               </ProtectedRoute>
@@ -121,7 +119,6 @@ export default function App() {
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
                 <StagePlaceholderPage
                   title="Social Media Accounts"
-                  stage="Stage 7"
                   description="Connect Facebook, Instagram, LinkedIn, and YouTube accounts via official OAuth."
                 />
               </ProtectedRoute>
@@ -133,7 +130,6 @@ export default function App() {
               <ProtectedRoute allowedRoles={['customer', 'agency']}>
                 <StagePlaceholderPage
                   title="Subscription & Billing"
-                  stage="Stage 8"
                   description="Manage Starter, Professional, and Agency plans with Razorpay checkout and invoices."
                 />
               </ProtectedRoute>
@@ -147,6 +143,38 @@ export default function App() {
             element={
               <ProtectedRoute allowedRoles={['super_admin']}>
                 <AdminDashboardHome />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <ProtectedRoute allowedRoles={['super_admin']}>
+                <AdminUsersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/plans"
+            element={
+              <ProtectedRoute allowedRoles={['super_admin']}>
+                <AdminPlansPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/subscriptions"
+            element={
+              <ProtectedRoute allowedRoles={['super_admin']}>
+                <AdminSubscriptionsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/coupons"
+            element={
+              <ProtectedRoute allowedRoles={['super_admin']}>
+                <AdminCouponsPage />
               </ProtectedRoute>
             }
           />
